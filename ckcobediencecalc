@@ -1,0 +1,65 @@
+import { useState } from "react";
+
+export default function DogShowCalculator() { const [startTime, setStartTime] = useState("10:30"); const [myClass, setMyClass] = useState(""); const [flipOrder, setFlipOrder] = useState(false); const [schedule, setSchedule] = useState([ { className: "Utility A", dogs: 1, rate: 6 }, { className: "Open B", dogs: 2, rate: 7 }, { className: "Novice Intermediate", dogs: 1, rate: 8 }, { className: "Novice A", dogs: 3, rate: 8 }, { className: "Novice B", dogs: 1, rate: 8 }, { className: "Pre-Novice", dogs: 1, rate: 9 } ]);
+
+function timeToMinutes(t) { const [h, m] = t.split(":").map(Number); return h * 60 + m; }
+
+function minutesToTime(mins) { const h = Math.floor(mins / 60) % 24; const m = mins % 60; const hour = h % 12 === 0 ? 12 : h % 12; const ampm = h >= 12 ? "PM" : "AM"; return ${hour}:${m.toString().padStart(2, "0")} ${ampm}; }
+
+const orderedSchedule = flipOrder ? [...schedule].reverse() : schedule;
+
+let currentTime = timeToMinutes(startTime);
+
+const results = orderedSchedule.map((cls) => { const timePerDog = 60 / cls.rate; const totalTime = timePerDog * cls.dogs; const start = currentTime; const end = currentTime + totalTime; currentTime = end; return { className: cls.className, start: minutesToTime(start), end: minutesToTime(end) }; });
+
+return ( <div className="p-6 max-w-md mx-auto"> <h1 className="text-xl font-bold mb-4">Dog Show Ring Time Calculator</h1>
+
+<div className="mb-4">
+    <label className="block text-sm font-medium">Start Time</label>
+    <input
+      type="time"
+      value={startTime}
+      onChange={(e) => setStartTime(e.target.value)}
+      className="border rounded p-2 w-full"
+    />
+  </div>
+
+  <div className="mb-4">
+    <label className="block text-sm font-medium">Select Your Class</label>
+    <select
+      value={myClass}
+      onChange={(e) => setMyClass(e.target.value)}
+      className="border rounded p-2 w-full"
+    >
+      <option value="">--Choose--</option>
+      {schedule.map((cls, i) => (
+        <option key={i} value={cls.className}>{cls.className}</option>
+      ))}
+    </select>
+  </div>
+
+  <div className="mb-4 flex items-center gap-2">
+    <input
+      type="checkbox"
+      checked={flipOrder}
+      onChange={() => setFlipOrder(!flipOrder)}
+    />
+    <label>Flip Class Order (Bottom to Top)</label>
+  </div>
+
+  <div className="bg-gray-100 p-4 rounded">
+    {results.map((r, i) => (
+      <div
+        key={i}
+        className={`mb-2 p-2 rounded ${
+          r.className === myClass ? "bg-yellow-200 font-bold" : ""
+        }`}
+      >
+        <span className="font-semibold">{r.className}:</span> {r.start} → {r.end}
+      </div>
+    ))}
+  </div>
+</div>
+
+); }
+
